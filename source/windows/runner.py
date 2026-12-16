@@ -20,7 +20,8 @@ def check():
             output.append(dict(value=value,log=log.getvalue()))
         except BaseException as e:
             info=traceback.extract_tb(e.__traceback__)
-            line=getattr(e,'lineno',None) or (info[-1].lineno if len(info)>1 else None)
+            own=[f.lineno for f in info if f.filename=='<решение>']
+            line=e.lineno if isinstance(e,SyntaxError) and e.filename=='<решение>' else (own[-1] if own else None)
             msg=('Строка '+str(line)+' · ' if line else '')+type(e).__name__+': '+str(e)[:600]
             if isinstance(e,KeyError) and 'solve' not in scope: msg='Определи функцию solve(rows)'
             output.append(dict(error=msg,log=log.getvalue()))

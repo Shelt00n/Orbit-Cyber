@@ -168,6 +168,8 @@ final class Delegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         } catch {send("toast","Ошибка локальных данных. "+error.localizedDescription)}
     }
 }
+// Writing a request to a runner that already exited must not end the app.
+signal(SIGPIPE,SIG_IGN)
 let app=NSApplication.shared
 let delegate=Delegate()
 app.setActivationPolicy(.regular)

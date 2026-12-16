@@ -5,6 +5,20 @@
 #include <mach-o/dyld.h>
 #include <libgen.h>
 #include <limits.h>
+#include <pthread.h>
+#include <mach/mach.h>
+#define MEMORY_LIMIT (512ull*1024*1024)
+// macOS does not enforce RLIMIT_DATA for large allocations, so a watchdog
+// thread stops the runner once its memory footprint exceeds the limit.
+static void *watch_memory(void *unused) {
+    (void)unused;
+    for(;;){
+        task_vm_info_data_t info; mach_msg_type_number_t n=TASK_VM_INFO_COUNT;
+        if(task_info(mach_task_self(),TASK_VM_INFO,(task_info_t)&info,&n)==KERN_SUCCESS && info.phys_footprint>MEMORY_LIMIT) _exit(9);
+        usleep(10000);
+    }
+    return NULL;
+}
 // Only the two standard pipes cross the process boundary. Load the runtime
 // before locking, read the student's request only after sandbox_init succeeds.
 int main(void) {
@@ -28,6 +42,8 @@ int main(void) {
     struct rlimit cpu={3,3},core={0,0},files={32,32},mem={512*1024*1024,512*1024*1024};
     setrlimit(RLIMIT_CPU,&cpu);setrlimit(RLIMIT_CORE,&core);setrlimit(RLIMIT_NOFILE,&files);
     setrlimit(RLIMIT_DATA,&mem);
+    pthread_t watchdog;
+    if(pthread_create(&watchdog,NULL,watch_memory,NULL)!=0) return 8;
     char *err=NULL;
     if(sandbox_init("(version 1)(deny default (with no-log))(allow sysctl-read)",0,&err)!=0){
         fprintf(stderr,"Изоляция macOS недоступна. Запуск остановлен."); return 71;
@@ -51,7 +67,8 @@ int main(void) {
     "            output.append(dict(value=value,log=log.getvalue()))\n"
     "        except BaseException as e:\n"
     "            info=traceback.extract_tb(e.__traceback__)\n"
-    "            line=getattr(e,'lineno',None) or (info[-1].lineno if len(info)>1 else None)\n"
+    "            own=[f.lineno for f in info if f.filename=='<решение>']\n"
+    "            line=e.lineno if isinstance(e,SyntaxError) and e.filename=='<решение>' else (own[-1] if own else None)\n"
     "            msg=('Строка '+str(line)+' · ' if line else '')+type(e).__name__+': '+str(e)[:600]\n"
     "            if isinstance(e,KeyError) and 'solve' not in scope: msg='Определи функцию solve(rows)'\n"
     "            output.append(dict(error=msg,log=log.getvalue()))\n"

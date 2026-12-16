@@ -69,7 +69,16 @@ Copy-Item windows\runner.py $Py
 if (-not $NoZip) {
     $out = Join-Path $PWD 'Orbit-Cyber-Windows-x64.zip'
     if (Test-Path $out) { Remove-Item $out }
-    Compress-Archive -Path $App -DestinationPath $out -CompressionLevel Optimal
+    # Compress-Archive in Windows PowerShell 5.1 stores paths with backslashes; write standard entries instead.
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $base = Split-Path -Parent $App
+    $archive = [IO.Compression.ZipFile]::Open($out, 'Create')
+    try {
+        foreach ($file in Get-ChildItem $App -Recurse -File) {
+            $name = $file.FullName.Substring($base.Length + 1).Replace('\', '/')
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, 'Optimal') | Out-Null
+        }
+    } finally { $archive.Dispose() }
     Write-Host "Archive: $out"
 }
 Write-Host "App: $App\OrbitCyber.exe"
