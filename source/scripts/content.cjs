@@ -1,6 +1,6 @@
 const fs=require("fs")
-fs.writeFileSync("content/dossiers.ts","export const courseData="+JSON.stringify(fs.readFileSync("content/chapters.txt","utf8"))+"\n")
-const rows=fs.readFileSync("content/projects.txt","utf8").trim().split('\n').map(s=>s.split('|'))
+fs.writeFileSync("content/dossiers.ts","export const courseData="+JSON.stringify(fs.readFileSync("content/chapters.txt","utf8").replace(/\r\n/g,"\n"))+"\n")
+const rows=fs.readFileSync("content/projects.txt","utf8").replace(/\r\n/g,"\n").trim().split('\n').map(s=>s.split('|'))
 if(new Set(rows.map(x=>x[0])).size!==rows.length||rows.some(x=>x.length!==18))throw Error('projects')
 fs.writeFileSync("content/projects.json",JSON.stringify(Object.fromEntries(rows.map(([course,...parts])=>[course,parts])),null,2))
 const crypto=require('node:crypto')

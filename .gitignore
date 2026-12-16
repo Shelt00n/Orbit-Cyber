@@ -4,3 +4,8 @@ __MACOSX/
 .env
 .env.*
 *.log
+node_modules/
+source/dist/
+source/.tmp/
+source/windows/bin/
+source/windows/obj/

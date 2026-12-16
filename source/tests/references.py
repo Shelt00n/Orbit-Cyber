@@ -1,5 +1,5 @@
 import json
-for case in json.load(open('.tmp/solutions.json')):
+for case in json.load(open('.tmp/solutions.json',encoding='utf-8')):
     env={}
     exec(case['reference'],env)
     assert len(case['inputs'])==len(case['expected'])
