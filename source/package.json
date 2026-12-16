@@ -1,0 +1,20 @@
+{
+  "name": "orbit-cyber",
+  "version": "2.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "scheduler": "0.28.0",
+    "lucide-react": "1.91.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "csstype": "3.2.4"
+  },
+  "scripts": {
+    "test": "bash scripts/check.sh",
+    "build": "bash scripts/build.sh"
+  }
+}

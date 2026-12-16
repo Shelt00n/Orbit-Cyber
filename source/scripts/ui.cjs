@@ -1,0 +1,3 @@
+const fs=require('fs'),e=require('esbuild')
+const js=e.buildSync({entryPoints:['src/app.tsx'],minify:true,bundle:true,write:false,format:'iife',target:'safari16',define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text
+fs.writeFileSync(process.argv[2],`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><style>${fs.readFileSync('src/style.css')}</style></head><body><div id="root"></div><script>${js.replace(/<\/script/gi,'<\\/script')}</script></body></html>`)
